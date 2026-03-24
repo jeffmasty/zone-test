@@ -7,27 +7,22 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import judahzone.api.Hz;
-import judahzone.data.Postage;
-import judahzone.filter.Coord;
-import judahzone.filter.FilterT;
-import judahzone.fx.Gain.GainT;
-import judahzone.fx.op.Noise.Colour;
+import judahzone.api.MidiUpdate;
+import judahzone.drums.DefaultKits;
+import judahzone.drums.DrumDB;
+import judahzone.drums.DrumsetJson;
+import judahzone.drums.ZoneDrums;
+import judahzone.drums.pluck.PluckOsc;
 import judahzone.util.AudioMetrics;
-import net.judah.drums.Drama.Freqs;
-import net.judah.drums.DrumSetup;
-import net.judah.drums.DrumType;
-import net.judah.drums.pluck.PluckOsc;
-import net.judah.drums.pluck.PluckSetup.Pick;
-import net.judah.midi.Actives;
+import net.judah.drums.Drumset;
 
 /** Unit tests for PluckOsc excitation, parameter mapping, and loop stability. */
-public class PluckTest extends DrumTest {
+public class PluckDrumTest extends DrumTest {
 
-	private DrumSetup setup;
-	private Actives mine;
-	private Pick pick;
+	private Drumset mine;
 	private PluckOsc osc;
+
+	private DrumsetJson main = DefaultKits.get(ZoneDrums.Pluck);
 
 	private static final int bufSize = 256;
 	private float[] sumL = new float[bufSize];
@@ -36,17 +31,9 @@ public class PluckTest extends DrumTest {
 
 	@BeforeEach
 	void init() {
-		setup = new DrumSetup(
-			DrumType.Snare,
-			new GainT(1, 1, 0.5f, 0.5f),
-			new Postage(10, 100),
-			new Freqs(new Coord(20, 1), new FilterT(440, 1, 1), new Coord(5000, 1)),
-			new Hz(440),
-			new String[] {"Burst", "Amp", "Tap", "Feedback", "Damp", "Harmony", "Combs", "Colour"}
-		);
-		mine = new Actives(null, 0);
-		pick = new Pick(10, 0.5f, 0.5f, 0.75f, 0.25f, 1, 0.5f, Colour.WHITE);
-		osc = new PluckOsc(setup, pick, mine);
+		mine = new Drumset("TestPluck", new DrumDB(main), 0, new MidiUpdate.Mock());
+	// 	pick = new Pick(10, 0.5f, 0.5f, 0.75f, 0.25f, 0.5f, Colour.WHITE);
+		osc = new PluckOsc(main.drums()[3], mine, new MidiUpdate.Mock());
 		drum = osc;
 	}
 

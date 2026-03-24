@@ -35,25 +35,25 @@ public class RampTest {
 
 	@Test
 	void testImmediateSetWhenIdle() {
-		ramp.set(0.5f);
+		ramp.setTarget(0.5f);
 		assertEquals(0.5f, ramp.get(), EPSILON, "Idle ramp should jump immediately");
 		assertFalse(ramp.isRamping(), "Should not be ramping after single set");
 	}
 
 	@Test
 	void testRampInitiation() {
-		ramp.set(0.5f); // first set (idle → immediate)
+		ramp.setTarget(0.5f); // first set (idle → immediate)
 		assertEquals(0.5f, ramp.get(), EPSILON);
 
-		ramp.set(0.0f); // second set (ramping → start ramp)
+		ramp.setTarget(0.0f); // second set (ramping → start ramp)
 		assertTrue(ramp.isRamping(), "Should be ramping after second set");
 		assertEquals(0.5f, ramp.get(), EPSILON, "Value unchanged at ramp start");
 	}
 
 	@Test
 	void testRampMonotonicity() {
-		ramp.set(1.0f); // idle jump to 1.0
-		ramp.set(0.0f); // start ramp down
+		ramp.setTarget(1.0f); // idle jump to 1.0
+		ramp.setTarget(0.0f); // start ramp down
 
 		float prev = 1.0f;
 		int count = 0;
@@ -71,8 +71,8 @@ public class RampTest {
 
 	@Test
 	void testRampUpMonotonicity() {
-		ramp.set(0.0f); // idle jump to 0.0
-		ramp.set(1.0f); // start ramp up
+		ramp.setTarget(0.0f); // idle jump to 0.0
+		ramp.setTarget(1.0f); // start ramp up
 
 		float prev = 0.0f;
 		int count = 0;
@@ -89,8 +89,8 @@ public class RampTest {
 
 	@Test
 	void testRampDuration() {
-		ramp.set(0.5f);
-		ramp.set(0.0f);
+		ramp.setTarget(0.5f);
+		ramp.setTarget(0.0f);
 
 		int samples = 0;
 		while (ramp.isRamping()) {
@@ -102,7 +102,7 @@ public class RampTest {
 
 	@Test
 	void testNextAdvancesWithoutRamping() {
-		ramp.set(0.75f); // jump to 0.75, idle
+		ramp.setTarget(0.75f); // jump to 0.75, idle
 		float before = ramp.get();
 		ramp.next();
 		float after = ramp.get();
@@ -112,8 +112,8 @@ public class RampTest {
 
 	@Test
 	void testGetWithoutAdvance() {
-		ramp.set(0.5f);
-		ramp.set(0.2f); // start ramping
+		ramp.setTarget(0.5f);
+		ramp.setTarget(0.2f); // start ramping
 
 		float val1 = ramp.get();
 		float val2 = ramp.get();
@@ -123,8 +123,8 @@ public class RampTest {
 
 	@Test
 	void testResetImmediate() {
-		ramp.set(0.5f);
-		ramp.set(0.0f); // ramping
+		ramp.setTarget(0.5f);
+		ramp.setTarget(0.0f); // ramping
 		assertTrue(ramp.isRamping());
 
 		ramp.reset(0.8f);
@@ -134,8 +134,8 @@ public class RampTest {
 
 	@Test
 	void testResetDuringRamp() {
-		ramp.set(1.0f);
-		ramp.set(0.0f);
+		ramp.setTarget(1.0f);
+		ramp.setTarget(0.0f);
 
 		for (int i = 0; i < 10; i++)
 			ramp.next(); // advance partway
@@ -148,8 +148,8 @@ public class RampTest {
 	@Test
 	void testMinimumRampLength() {
 		Ramp short_ramp = new Ramp(1); // minimum valid
-		short_ramp.set(0.0f);
-		short_ramp.set(1.0f);
+		short_ramp.setTarget(0.0f);
+		short_ramp.setTarget(1.0f);
 
 		assertTrue(short_ramp.isRamping());
 		short_ramp.next();
@@ -160,8 +160,8 @@ public class RampTest {
 	@Test
 	void testZeroOrNegativeRampClamp() {
 		Ramp zero_ramp = new Ramp(0); // clamped to 1
-		zero_ramp.set(0.5f);
-		zero_ramp.set(0.0f);
+		zero_ramp.setTarget(0.5f);
+		zero_ramp.setTarget(0.0f);
 
 		assertTrue(zero_ramp.isRamping());
 		zero_ramp.next();
@@ -171,8 +171,8 @@ public class RampTest {
 
 	@Test
 	void testRetriggerDuringRamp() {
-		ramp.set(1.0f);
-		ramp.set(0.0f);
+		ramp.setTarget(1.0f);
+		ramp.setTarget(0.0f);
 
 		for (int i = 0; i < 20; i++)
 			ramp.next();
@@ -181,7 +181,7 @@ public class RampTest {
 		assertTrue(midRampVal > 0f && midRampVal < 1f, "Mid-ramp value: " + midRampVal);
 
 		// New target while ramping
-		ramp.set(0.5f);
+		ramp.setTarget(0.5f);
 		assertTrue(ramp.isRamping(), "Should restart ramp");
 
 		float newFirst = ramp.next();
@@ -192,8 +192,8 @@ public class RampTest {
 	void testLargeRampLength() {
 		Ramp long_ramp = new Ramp(4800); // 100ms at 48kHz
 
-		long_ramp.set(0.0f);
-		long_ramp.set(1.0f);
+		long_ramp.setTarget(0.0f);
+		long_ramp.setTarget(1.0f);
 
 		int samples = 0;
 		while (long_ramp.isRamping()) {
@@ -206,10 +206,10 @@ public class RampTest {
 
 	@Test
 	void testNegativeValues() {
-		ramp.set(-0.5f);
+		ramp.setTarget(-0.5f);
 		assertEquals(-0.5f, ramp.get(), EPSILON, "Ramp should support negative values");
 
-		ramp.set(0.5f);
+		ramp.setTarget(0.5f);
 		float prev = -0.5f;
 		while (ramp.isRamping()) {
 			float val = ramp.next();
@@ -221,8 +221,8 @@ public class RampTest {
 
 	@Test
 	void testSameSourceAndTarget() {
-		ramp.set(0.3f);
-		ramp.set(0.3f); // same target
+		ramp.setTarget(0.3f);
+		ramp.setTarget(0.3f); // same target
 
 		assertEquals(0.3f, ramp.get(), EPSILON);
 		assertFalse(ramp.isRamping(), "Ramping to same value should not start ramp");
@@ -230,11 +230,11 @@ public class RampTest {
 
 	@Test
 	void testChainedSets() {
-		ramp.set(0.0f);
-		ramp.set(0.25f);
-		ramp.set(0.5f);
-		ramp.set(0.75f);
-		ramp.set(1.0f);
+		ramp.setTarget(0.0f);
+		ramp.setTarget(0.25f);
+		ramp.setTarget(0.5f);
+		ramp.setTarget(0.75f);
+		ramp.setTarget(1.0f);
 
 		assertEquals(0.0f, ramp.get(), EPSILON, "Multiple sets should queue target");
 		assertTrue(ramp.isRamping());
@@ -249,8 +249,8 @@ public class RampTest {
 		float[] samples = new float[RAMP_LEN + BUFFER_SIZE];
 		int idx = 0;
 
-		smooth.set(0.0f);
-		smooth.set(1.0f);
+		smooth.setTarget(0.0f);
+		smooth.setTarget(1.0f);
 
 		while (smooth.isRamping() && idx < samples.length) {
 			samples[idx++] = smooth.next();
@@ -268,14 +268,14 @@ public class RampTest {
 	@Test
 	void testRTSafeNoAllocations() {
 		// Verify ramp.next() does not allocate by repeated calls
-		ramp.set(0.5f);
-		ramp.set(0.0f);
+		ramp.setTarget(0.5f);
+		ramp.setTarget(0.0f);
 
 		long before = System.nanoTime();
 		for (int i = 0; i < 100_000; i++) {
 			ramp.next();
 			if (!ramp.isRamping())
-				ramp.set(0.5f);
+				ramp.setTarget(0.5f);
 		}
 		long after = System.nanoTime();
 

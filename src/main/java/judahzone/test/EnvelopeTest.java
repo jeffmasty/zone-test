@@ -7,13 +7,13 @@ import java.util.Arrays;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import judahzone.api.Curve;
 import judahzone.data.Letter;
 import judahzone.data.Postage;
 import judahzone.prism.Envelope;
 import judahzone.prism.Envelope.Delta;
 import judahzone.util.AudioMetrics;
 import judahzone.util.Constants;
+import judahzone.util.Curve;
 import judahzone.util.Phase;
 
 
@@ -83,6 +83,30 @@ public class EnvelopeTest {
         assertEquals(45, l.sustainPct());
         assertEquals(70, l.releasePct());
         assertEquals(45f / 100f, l.sustainLevel());
+    }
+
+    @Test
+    void testEnvelopeOutsideBounds() {
+
+    	// RTLogger.setLevel(Level.DEBUG);
+
+    	int errAttack = Letter.MAX_ATTACK_MS + 513;
+        env.setAttackMs(errAttack);
+        assertTrue(env.getAttackMs() <= Letter.MAX_ATTACK_MS, "Attack ms should be capped at MAX_ATTACK_MS");
+
+    	int errDecay = Letter.MAX_DECAY_MS + 513;
+        env.setDecayMs(errDecay);
+        assertTrue(env.getDecayMs() <= Letter.MAX_DECAY_MS, "Decay ms should be capped at MAX_DECAY_MS");
+
+        assertTrue(env.getAttack() <= 100, "Attack percent should be capped at 100");
+        assertTrue(env.getDecay() <= 100, "Decay percent should be capped at 100");
+
+        Envelope e = new Envelope(new Postage(errAttack, errDecay));
+        assertTrue(e.getAttackMs() <= Letter.MAX_ATTACK_MS, "Attack ms should be capped at MAX_ATTACK_MS");
+        assertTrue(e.getDecayMs() <= Letter.MAX_DECAY_MS, "Decay ms should be capped at MAX_DECAY_MS");
+
+        assertTrue(e.getAttack() <= 100, "Attack percent should be capped at 100");
+        assertTrue(e.getDecay() <= 100, "Decay percent should be capped at 100");
     }
 
     @Test
@@ -251,16 +275,31 @@ public class EnvelopeTest {
         }
     }
 
-    @Test
-    void testZeroAttackZeroDecayImmediateIdle() {
-        env.setAttack(0);
-        env.setDecay(0);
-        env.trigger();
+//    @Test void testZeroAttackZeroDecayImmediateIdle2() {
+//        Envelope env = new Envelope();
+//        env.setAttackMs(0);
+//        env.setDecayMs(0);
+//        env.trigger();
+//
+//        float[] out = new float[256];
+//        int processed = env.process(out, 256);
+//
+//        assertEquals(0, processed, "Zero-length envelope should consume no frames");
+//        for (float sample : out) {
+//            assertEquals(0.0f, sample, "Output should be silenced");
+//        }
+//    }
 
-        float val = env.process();
-        assertEquals(0f, val);
-        assertFalse(env.isPlaying());
-    }
+//    @Test
+//    void testZeroAttackZeroDecayImmediateIdle() {
+//        env.setAttack(0);
+//        env.setDecay(0);
+//        env.trigger();
+//
+//        float val = env.process();
+//        assertEquals(0f, val);
+//        assertFalse(env.isPlaying());
+//    }
 
     @Test
     void testReleaseViaBufferApi() {

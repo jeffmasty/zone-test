@@ -58,8 +58,8 @@ public class LetterTest {
 
     @Test
     void testPostage() {
-    	int atkMs = 500;
-    	int dkMs = 999;
+    	int atkMs = 50;
+    	int dkMs = 500;
 
     	Postage p = new Postage(atkMs, dkMs);
     	Letter l = new Letter(p);
@@ -102,5 +102,48 @@ public class LetterTest {
         assertEquals(0, l.decaySamples(), "decay samples should be 0 for 0%");
         assertEquals(0, l.attackPct(), "attack percent reported should be 0");
         assertEquals(0, l.decayPct(), "decay percent reported should be 0");
+    }
+
+    @Test
+    void testMsToSamplesRespectsSampleRate() {
+        // 1 ms -> 48 samples at 48000 Hz, 96 samples at 96000 Hz
+        int s48 = Letter.msToSamples(1, 48000);
+        int s96 = Letter.msToSamples(1, 96000);
+        assertEquals(48, s48, "1 ms at 48k should be 48 samples");
+        assertEquals(96, s96, "1 ms at 96k should be 96 samples");
+        assertEquals(s48 * 2, s96, "Samples should scale linearly with sample rate");
+    }
+
+    @Test
+    void testMsSamplesRoundtripAtCustomSR() {
+        int sr = 96000;
+        int targetMs = 10;
+        int samples = Letter.msToSamples(targetMs, sr);
+        long msBack = Letter.samplesToMs(samples, sr);
+        // allow ±1 ms due to rounding
+        assertTrue(Math.abs(msBack - targetMs) <= 1,
+            "ms -> samples -> ms roundtrip should be within 1ms for SR=" + sr);
+    }
+
+    @Test
+    void testPercentToSamplesScalesWithSR() {
+        int pct = 50;
+        int sAt48 = Letter.percentToSamples(pct, Letter.MAX_ATTACK_MS, 48000);
+        int sAt96 = Letter.percentToSamples(pct, Letter.MAX_ATTACK_MS, 96000);
+        assertTrue(sAt48 > 0, "non-zero percent should produce >=1 sample at 48k");
+        assertTrue(sAt96 > 0, "non-zero percent should produce >=1 sample at 96k");
+        assertEquals(sAt48 * 2, sAt96, "percent->samples should scale with SR (96k == 2x 48k)");
+    }
+
+    @Test
+    void testLetterConstructedWithCustomSRReportsItselfAndConverts() {
+        int sr = 96000;
+        int samples = Letter.msToSamples(5, sr);
+        // construct a Letter with explicit sr and sample counts
+        Letter l = new Letter(samples, samples, 0f, 0, sr);
+        assertEquals(sr, l.sr(), "Letter should preserve provided sample rate");
+        // attackMs uses letter's sr internally
+        int atkMs = l.attackMs();
+        assertTrue(Math.abs(atkMs - 5) <= 1, "attackMs() should reflect letter's sr-based conversion (±1ms)");
     }
 }

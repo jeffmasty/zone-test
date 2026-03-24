@@ -10,6 +10,8 @@ import judahzone.util.AudioMetrics;
 
 public class ShapeTest {
 
+	public static final boolean LOG_LEVELS = false;
+
 	private static final int LENGTH = Shape.LENGTH;
 
 	@Test
@@ -30,7 +32,8 @@ public class ShapeTest {
 			float rms = AudioMetrics.rms(shape.getWave());
 			assertTrue(Float.isFinite(rms), "RMS should be finite for " + shape);
 			assertTrue(rms > 0f, "RMS should be positive for " + shape);
-			System.out.println("Shape " + shape + " RMS: " + rms);
+			if (LOG_LEVELS)
+				System.out.println("Shape " + shape + " RMS: " + rms);
 		}
 	}
 

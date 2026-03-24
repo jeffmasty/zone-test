@@ -5,8 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import judahzone.drums.pluck.PluckDelay;
 import judahzone.util.Interpolation;
-import net.judah.drums.pluck.PluckDelay;
 
 /** Unit tests for PluckDelay (fractional delay / interpolation / reset). */
 public class FractionalDelayTest {

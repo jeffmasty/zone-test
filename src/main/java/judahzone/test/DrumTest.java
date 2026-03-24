@@ -8,18 +8,22 @@ import java.util.Arrays;
 
 import org.junit.jupiter.api.Test;
 
+import judahzone.drums.Drum;
+import judahzone.prism.Envelope.Delta;
 import judahzone.util.AudioMetrics;
 import judahzone.util.Constants;
-import net.judah.drums.Drum;
 
 public abstract class DrumTest {
 
 	public static final int bufSize = Constants.bufSize();
 	public static final float RMS_TOLERANCE = 0.01f;
+    private static final float SILENCE_TOL = 1e-3f;
 	public static final float EPS = 1e-6f;
-    public static final int MAX_CHURN = 10_000;
 
-	protected float[] sumL = new float[bufSize];
+	private final int MAX_ITERATIONS = 1000;
+	public static final int MAX_CHURN = 10_000;
+
+    protected float[] sumL = new float[bufSize];
 	protected float[] sumR = new float[bufSize];
 
 	protected int churn;
@@ -181,5 +185,42 @@ public abstract class DrumTest {
 		assertTrue(rmsL < RMS_TOLERANCE, "Idle left should be silent; RMS=" + rmsL);
 		assertTrue(rmsR < RMS_TOLERANCE, "Idle right should be silent; RMS=" + rmsR);
 	}
+
+	  @Test
+	  void modifyingEnvelopeAfterLifeShouldNotProduceSound() {
+
+        final int N = Constants.bufSize();
+        float[] left = new float[N];
+        float[] right = new float[N];
+
+        // Trigger and process until envelope reaches OFF (or until a safety limit)
+        drum.trigger(null);
+        int it = 0;
+        while (drum.getEnv().getStage() != Delta.IDLE && it++ < MAX_ITERATIONS) {
+            java.util.Arrays.fill(left, 0f);
+            java.util.Arrays.fill(right, 0f);
+            drum.process(left, right);
+        }
+
+        // Ensure it's effectively silent after life completes
+        java.util.Arrays.fill(left, 0f);
+        java.util.Arrays.fill(right, 0f);
+        drum.process(left, right);
+        float rmsAfterLife = AudioMetrics.rms(left);
+        assertTrue(rmsAfterLife < SILENCE_TOL, "Osc should be silent after life; RMS=" + rmsAfterLife);
+
+        // Now modify envelope parameters (attack/decay) on the dead unit
+        // These calls assume the Envelope API is available on getEnv() as in other tests
+        drum.getEnv().setAttackMs(200L);
+        drum.getEnv().setDecayMs(400L);
+
+        // Process again and assert still silent (no re-trigger)
+        java.util.Arrays.fill(left, 0f);
+        java.util.Arrays.fill(right, 0f);
+        drum.process(left, right);
+        float rmsAfterChange = AudioMetrics.rms(left);
+        assertTrue(rmsAfterChange < SILENCE_TOL, "Changing envelope on dead unit should not produce sound; RMS=" + rmsAfterChange);
+    }
+
 
 }

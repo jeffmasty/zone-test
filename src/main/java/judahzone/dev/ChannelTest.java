@@ -34,9 +34,9 @@ import judahzone.data.Asset;
 import judahzone.data.Recording;
 import judahzone.fx.Chorus;
 import judahzone.fx.Compressor;
+import judahzone.fx.CutFilter;
 import judahzone.fx.Delay;
 import judahzone.fx.EQ;
-import judahzone.fx.CutFilter;
 import judahzone.fx.Freeverb;
 import judahzone.fx.Gain;
 import judahzone.fx.Overdrive;
@@ -46,6 +46,8 @@ import judahzone.jnajack.ZoneJackClient;
 import judahzone.util.AudioTools;
 import judahzone.util.MP3;
 
+
+// Feedback
 /** Test out Effects and the ChannelStrip */
 public class ChannelTest extends ZoneJackClient {
 

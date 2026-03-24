@@ -6,8 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
-import judahzone.api.Frequency;
-import judahzone.api.Hz;
+import judahzone.util.Frequency;
 
 public class FrequencyTest {
 
@@ -56,15 +55,4 @@ public class FrequencyTest {
                      "hzToMidi must reject negative");
     }
 
-    @Test
-    void testFrequencyCtorClamps() {
-        Hz low = new Hz(1f);
-        assertEquals(Frequency.MIN, low.freq(), EPS, "Constructor should clamp below MIN to MIN");
-
-        Hz high = new Hz(20000f);
-        assertEquals(Frequency.MAX, high.freq(), EPS, "Constructor should clamp above MAX to MAX");
-
-        Hz ok = new Hz(440f);
-        assertEquals(440f, ok.freq(), EPS, "Constructor should preserve in-range value");
-    }
 }
