@@ -7,11 +7,13 @@ import javax.sound.midi.ShortMessage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import judahzone.api.MidiUpdate;
 import judahzone.data.Letter;
 import judahzone.data.Shape;
 import judahzone.data.Tuning;
 import judahzone.fx.analysis.Tuner;
 import judahzone.fx.op.Kernel;
+import judahzone.mock.MockChannel;
 import judahzone.prism.Envelope.Delta;
 import judahzone.synth.Dco;
 import judahzone.synth.Dco.DcoJson;
@@ -22,6 +24,7 @@ import judahzone.synth.WavSynth;
 import judahzone.util.AudioMetrics;
 import judahzone.util.Constants;
 import judahzone.util.Frequency;
+import net.judah.midi.ChannelCC;
 
 /** lifecycle and envelope checks on WavSynth
  	•  idle silence check
@@ -32,6 +35,9 @@ import judahzone.util.Frequency;
 	•  sustain-and-release behavior check
  */
 public class SynthTest {
+
+	MockChannel dummy = new MockChannel();
+	ChannelCC cc = new ChannelCC(dummy);
 
     private static final float EPS = 1e-6f;
     public static final int bufSize = Constants.bufSize();
@@ -48,9 +54,9 @@ public class SynthTest {
     @BeforeEach
     void setup() {
         // Minimal SynthJson via constructor args used by WavSynth
-        SynthJson sj = new SynthJson("TestWav", Kernel.GENERIC, Synth.SynthType.Wav, WavSynth.ALGO);
+        SynthJson sj = new SynthJson("patch", Kernel.GENERIC, Synth.SynthType.Wav, WavSynth.ALGO);
         // pass null MidiUpdate for unit tests (Notes tolerates null in this test environment)
-        synth = new WavSynth(sj);
+        synth = new WavSynth(sj, new MidiUpdate.Mock(), cc);
     }
 
     @Test
@@ -220,12 +226,11 @@ public class SynthTest {
 
     @Test
     void testModifyEnvelopeAfterLifeShouldNotProduceSound() throws Exception {
-
+    	int note = 60;
         // Trigger and process until audible life completes (or safety limit)
-        ShortMessage on = new ShortMessage(ShortMessage.NOTE_ON, 0, 60, 100);
+        ShortMessage on = new ShortMessage(ShortMessage.NOTE_ON, 0, note, 100);
         synth.send(on, 0);
-        ShortMessage off = new ShortMessage(ShortMessage.NOTE_OFF, 0, 60, 0);
-
+        ShortMessage off = new ShortMessage(ShortMessage.NOTE_OFF, 0, note, 0);
         synth.send(off, 0);
 
         int it = 0;

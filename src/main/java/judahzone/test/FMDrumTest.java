@@ -19,7 +19,6 @@ import judahzone.api.MidiUpdate;
 import judahzone.data.Postage;
 import judahzone.data.Shape;
 import judahzone.drums.DefaultKits;
-import judahzone.drums.DrumDB;
 import judahzone.drums.ZoneDrums;
 import judahzone.drums.fm.Algorithm;
 import judahzone.drums.fm.DX7;
@@ -51,7 +50,7 @@ public class FMDrumTest extends DrumTest {
 
 	@BeforeEach
 	void init() { // String name, DrumDB drumDB, int i, MainFrame ping
-	    kit = new Drumset("TestSet", new DrumDB(DefaultKits.get(ZoneDrums.FM)), 0, new MidiUpdate.Mock());
+	    kit = new Drumset("TestSet", DefaultKits.get(ZoneDrums.FM), new MidiUpdate.Mock());
 	    osc = (FMOsc) kit.get(DrumType.Snare.ordinal());
 	    drum = osc;
 	    // Remove: osc.offOff();  ← This silences before first process()
@@ -113,7 +112,7 @@ public class FMDrumTest extends DrumTest {
 		Arrays.fill(sumL, 0f);
 		Arrays.fill(sumR, 0f);
 
-		osc.trigger(null);
+		osc.trigger(thud);
 		osc.process(sumL, sumR);
 
 		float rmsL = AudioMetrics.rms(sumL);
@@ -130,7 +129,7 @@ public class FMDrumTest extends DrumTest {
 		Arrays.fill(sumL, 0f);
 		Arrays.fill(sumR, 0f);
 
-		osc.trigger(null);
+		osc.trigger(thud);
 		osc.process(sumL, sumR);
 		float rms1 = AudioMetrics.rms(sumL);
 
@@ -148,7 +147,7 @@ public class FMDrumTest extends DrumTest {
 		// High level
 		Arrays.fill(sumL, 0f);
 		Arrays.fill(sumR, 0f);
-		osc.trigger(null);
+		osc.trigger(thud);
 		osc.process(sumL, sumR);
 		float rmsHigh = AudioMetrics.rms(sumL);
 
@@ -165,7 +164,7 @@ public class FMDrumTest extends DrumTest {
 
 		Arrays.fill(sumL, 0f);
 		Arrays.fill(sumR, 0f);
-		osc.trigger(null);
+		osc.trigger(thud);
 		osc.process(sumL, sumR);
 		float rmsLow = AudioMetrics.rms(sumL);
 
@@ -186,7 +185,7 @@ public class FMDrumTest extends DrumTest {
 
 		Arrays.fill(sumL, 0f);
 		Arrays.fill(sumR, 0f);
-		osc.trigger(null);
+		osc.trigger(thud);
 		osc.process(sumL, sumR);
 		float rmsFb = AudioMetrics.rms(sumL);
 
@@ -199,7 +198,7 @@ public class FMDrumTest extends DrumTest {
 
 		Arrays.fill(sumL, 0f);
 		Arrays.fill(sumR, 0f);
-		osc.trigger(null);
+		osc.trigger(thud);
 		osc.process(sumL, sumR);
 		float rmsNoFb = AudioMetrics.rms(sumL);
 
@@ -214,7 +213,7 @@ public class FMDrumTest extends DrumTest {
 			osc.setAlgo(algo);
 			Arrays.fill(sumL, 0f);
 			Arrays.fill(sumR, 0f);
-			osc.trigger(null);
+			osc.trigger(thud);
 			osc.process(sumL, sumR);
 			float rms = AudioMetrics.rms(sumR);
 
@@ -233,7 +232,7 @@ public class FMDrumTest extends DrumTest {
 
 			Arrays.fill(sumL, 0f);
 			Arrays.fill(sumR, 0f);
-			osc.trigger(null);
+			osc.trigger(thud);
 			osc.process(sumL, sumR);
 			float rms = AudioMetrics.rms(sumL);
 
@@ -243,7 +242,7 @@ public class FMDrumTest extends DrumTest {
 
 	@Test
 	void testEnvelopeDecay() {
-		osc.trigger(null);
+		osc.trigger(thud);
 
 		float[] frame1 = new float[bufSize];
 		float[] frame2 = new float[bufSize];
@@ -277,7 +276,7 @@ public class FMDrumTest extends DrumTest {
 		float[] f2 = new float[bufSize];
 		Arrays.fill(sumR, 0f);
 
-		osc.trigger(null);
+		osc.trigger(thud);
 		osc.process(f1, sumR);
 		float rms1 = AudioMetrics.rms(f1);
 
@@ -289,7 +288,7 @@ public class FMDrumTest extends DrumTest {
 		float rmsDecayed = AudioMetrics.rms(f2);
 
 		// Retrigger
-		osc.trigger(null);
+		osc.trigger(thud);
 		Arrays.fill(f2, 0f);
 		osc.process(f2, sumR);
 		float rmsRetrig = AudioMetrics.rms(f2);
@@ -330,7 +329,7 @@ public class FMDrumTest extends DrumTest {
 		// Trigger and get baseline
 		Arrays.fill(sumL, 0f);
 		Arrays.fill(sumR, 0f);
-		osc.trigger(null);
+		osc.trigger(thud);
 		osc.process(sumL, sumR);
 		float rmsBaseline = AudioMetrics.rms(sumL);
 
@@ -345,7 +344,7 @@ public class FMDrumTest extends DrumTest {
 
 		Arrays.fill(sumL, 0f);
 		Arrays.fill(sumR, 0f);
-		osc.trigger(null);
+		osc.trigger(thud);
 		osc.process(sumL, sumR);
 		float rmsModified = AudioMetrics.rms(sumL);
 
@@ -354,7 +353,7 @@ public class FMDrumTest extends DrumTest {
 
 	@Test
 	void testStereoBallance() {
-		osc.trigger(null);
+		osc.trigger(thud);
 		Arrays.fill(sumL, 0f);
 		Arrays.fill(sumR, 0f);
 		osc.process(sumL, sumR);
@@ -395,7 +394,7 @@ public class FMDrumTest extends DrumTest {
 	void testOperatorFundamental() { // robust checks for operator phase increments / ratio mapping
 	    final float REL_TOL = 1e-6f;
 	    osc.setFundamental(220f);
-	    osc.trigger(null);
+	    osc.trigger(thud);
 
 	    int opCount = osc.getOpCount();
 	    for (int i = 0; i < opCount; i++) {
@@ -451,7 +450,7 @@ public class FMDrumTest extends DrumTest {
             float[] rgt = new float[N_FRAMES];
             Arrays.fill(l, 0f);
             Arrays.fill(rgt, 0f);
-            osc.trigger(null);
+            osc.trigger(thud);
             osc.process(l, rgt);
             return l;
         };
@@ -501,7 +500,7 @@ public class FMDrumTest extends DrumTest {
         float[] right = new float[bufSize];
         Arrays.fill(left, 0f);
         Arrays.fill(right, 0f);
-        osc.trigger(null);
+        osc.trigger(thud);
         osc.process(left, right);
         return AudioMetrics.rms(left);
     }

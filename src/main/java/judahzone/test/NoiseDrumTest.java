@@ -7,7 +7,6 @@ import judahzone.api.DrumType;
 import judahzone.api.MidiUpdate;
 import judahzone.drums.DefaultKits;
 import judahzone.drums.Drum;
-import judahzone.drums.DrumDB;
 import judahzone.drums.ZoneDrums;
 import net.judah.drums.Drumset;
 
@@ -17,7 +16,7 @@ public class NoiseDrumTest {
 
 	@BeforeEach
     void init() {
-		kit = new Drumset("NoiseTest", new DrumDB(DefaultKits.get(ZoneDrums.Noise)), 0, new MidiUpdate.Mock());
+		kit = new Drumset("NoiseTest", DefaultKits.get(ZoneDrums.Noise), new MidiUpdate.Mock());
     }
 
 	@Test

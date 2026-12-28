@@ -7,7 +7,7 @@
   <parent>
     <groupId>net.judahzone</groupId>
     <artifactId>meta-zone</artifactId>
-    <version>0.4-SNAPSHOT</version>
+    <version>0.5-SNAPSHOT</version>
     <relativePath>../meta-zone/pom.xml</relativePath>
   </parent>
 
@@ -37,7 +37,6 @@
 	    <groupId>net.judahzone</groupId>
 	    <artifactId>zone-drums</artifactId>
     </dependency>
-
     <dependency>
 	    <groupId>net.judahzone</groupId>
 	    <artifactId>taco-synth</artifactId>
@@ -46,8 +45,12 @@
 	<dependency>
 		<groupId>net.judahzone</groupId>
 		<artifactId>judah-zone</artifactId>
-			
 	</dependency>    
+    <dependency>
+	    <groupId>net.judahzone</groupId>
+	    <artifactId>zone-daw</artifactId>
+    </dependency>
+
 	
 	
 	<dependency>

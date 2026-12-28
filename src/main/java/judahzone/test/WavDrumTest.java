@@ -2,6 +2,7 @@ package judahzone.test;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.File;
 import java.util.Arrays;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -10,13 +11,11 @@ import org.junit.jupiter.api.Test;
 import judahzone.api.DrumType;
 import judahzone.api.MidiUpdate;
 import judahzone.drums.DefaultKits;
-import judahzone.drums.DrumDB;
 import judahzone.drums.DrumsetJson;
 import judahzone.drums.ZoneDrums;
 import judahzone.drums.wav.WavDrum;
 import judahzone.drums.wav.WavDrumDB;
 import judahzone.util.AudioMetrics;
-import judahzone.util.Folders;
 import net.judah.drums.Drumset;
 
 /**
@@ -27,7 +26,7 @@ import net.judah.drums.Drumset;
 public class WavDrumTest extends DrumTest {
 
 	static {
-		WavDrumDB.init(Folders.getKits());
+		WavDrumDB.init(new File(new File(System.getProperty("user.home")), "Setlist/kits"));
 	}
 	static DrumsetJson wavKit = DefaultKits.specifyWavKit("Bongo", 0);
 
@@ -38,7 +37,7 @@ public class WavDrumTest extends DrumTest {
 	void init() {
 		assertTrue(wavKit.drums()[0].reg() == ZoneDrums.Wav );
 		// Create drumset from available sample kits
-		kit = new Drumset("TestWav", new DrumDB(wavKit), 0, new MidiUpdate.Mock());
+		kit = new Drumset("TestWav", wavKit, new MidiUpdate.Mock());
 		wav = (WavDrum) kit.get(DrumType.Clap.ordinal());
 		if (wav == null)
 			throw new IllegalStateException("WavDrum Kick not found in wav kit");
@@ -65,7 +64,7 @@ public class WavDrumTest extends DrumTest {
 		float[] right = new float[bufSize];
 
 		// First trigger
-		wav.trigger(null);
+		wav.trigger(thud);
 		Arrays.fill(left, 0f);
 		wav.process(left, right);
 		float rms1 = AudioMetrics.rms(left);
@@ -77,7 +76,7 @@ public class WavDrumTest extends DrumTest {
 		}
 
 		// Retrigger immediately
-		wav.trigger(null);
+		wav.trigger(thud);
 		Arrays.fill(left, 0f);
 		wav.process(left, right);
 		float rms2 = AudioMetrics.rms(left);
@@ -101,7 +100,7 @@ public class WavDrumTest extends DrumTest {
 		float minRms = Float.MAX_VALUE;
 
 		for (int trigger = 0; trigger < 5; trigger++) {
-			wav.trigger(null);
+			wav.trigger(thud);
 
 			// Process one full envelope cycle
 			float triggerMaxRms = 0f;
@@ -128,7 +127,7 @@ public class WavDrumTest extends DrumTest {
 	 */
 	@Test
 	void envelopeAppliedToSample() {
-		wav.trigger(null);
+		wav.trigger(thud);
 		Arrays.fill(sumL, 0f);
 		wav.process(sumL, sumR);
 

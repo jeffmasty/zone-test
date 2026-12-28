@@ -29,7 +29,6 @@ import org.jaudiolibs.jnajack.JackException;
 import org.jaudiolibs.jnajack.JackPort;
 
 import judahzone.api.FX;
-import judahzone.api.PlayAudio;
 import judahzone.data.Asset;
 import judahzone.data.Recording;
 import judahzone.fx.Chorus;
@@ -77,7 +76,7 @@ public class ChannelTest extends ZoneJackClient {
 	    // Prepare player but do not start; we'll start on first process() call
 	    player = new BasicPlayer();
 	    player.setRecording(a);
-	    player.setType(PlayAudio.Type.LOOP);
+	    player.setLoop(true);
 
 	     // prepare bus as anonymous instances of the effects so FloatsBus owns them
 	    channel = new FXBus(

@@ -6,8 +6,11 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.Arrays;
 
+import javax.sound.midi.ShortMessage;
+
 import org.junit.jupiter.api.Test;
 
+import judahzone.api.Midi;
 import judahzone.drums.Drum;
 import judahzone.prism.Envelope.Delta;
 import judahzone.util.AudioMetrics;
@@ -27,6 +30,7 @@ public abstract class DrumTest {
 	protected float[] sumR = new float[bufSize];
 
 	protected int churn;
+	protected final ShortMessage thud = Midi.create(Midi.NOTE_ON, 36, 100);
 	Drum drum;
 
 	@Test
@@ -39,7 +43,7 @@ public abstract class DrumTest {
 
 		float maxRms = 0;
 		osc.setFundamental(440);
-		osc.trigger(null);
+		osc.trigger(thud);
 
 		assertTrue(osc.isPlaying());
 
@@ -52,7 +56,8 @@ public abstract class DrumTest {
             }
             osc.process(sumL, sumR);
             float rms = AudioMetrics.rms(sumL);
-            if (rms > maxRms) maxRms = rms;
+            if (rms > maxRms)
+            	maxRms = rms;
 		}
 		assertTrue(maxRms > RMS_TOLERANCE, "Osc produced no measurable energy");
 		assertFalse(osc.isPlaying());
@@ -194,7 +199,7 @@ public abstract class DrumTest {
         float[] right = new float[N];
 
         // Trigger and process until envelope reaches OFF (or until a safety limit)
-        drum.trigger(null);
+        drum.trigger(thud);
         int it = 0;
         while (drum.getEnv().getStage() != Delta.IDLE && it++ < MAX_ITERATIONS) {
             java.util.Arrays.fill(left, 0f);

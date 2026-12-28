@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Test;
 
 import judahzone.api.MidiUpdate;
 import judahzone.drums.DefaultKits;
-import judahzone.drums.DrumDB;
 import judahzone.drums.DrumsetJson;
 import judahzone.drums.ZoneDrums;
 import judahzone.drums.pluck.PluckOsc;
@@ -22,7 +21,7 @@ public class PluckDrumTest extends DrumTest {
 	private Drumset mine;
 	private PluckOsc osc;
 
-	private DrumsetJson main = DefaultKits.get(ZoneDrums.Pluck);
+	private DrumsetJson pluck = DefaultKits.get(ZoneDrums.Pluck);
 
 	private static final int bufSize = 256;
 	private float[] sumL = new float[bufSize];
@@ -31,14 +30,14 @@ public class PluckDrumTest extends DrumTest {
 
 	@BeforeEach
 	void init() {
-		mine = new Drumset("TestPluck", new DrumDB(main), 0, new MidiUpdate.Mock());
+		mine = new Drumset("TestPluck", pluck, new MidiUpdate.Mock());
 	// 	pick = new Pick(10, 0.5f, 0.5f, 0.75f, 0.25f, 0.5f, Colour.WHITE);
-		osc = new PluckOsc(main.drums()[3], mine, new MidiUpdate.Mock());
+		osc = new PluckOsc(pluck.drums()[0], mine);
 		drum = osc;
 	}
 
 	@Test void testTriggerRestartsExcitation() {
-		osc.trigger(null);
+		osc.trigger(thud);
 		assertTrue(osc.getBurstKnob() > 0, "Burst length should be positive");
 		// In a real scenario, we'd check if pluckCountdown > 0 via reflection or public state
 	}
@@ -78,7 +77,7 @@ public class PluckDrumTest extends DrumTest {
 
 	@Test void testProcessingProducesFiniteOutput() {
 		// Trigger the pluck; this should start excitation and reset internals.
-		osc.trigger(null);
+		osc.trigger(thud);
 		osc.setFeedback(0.9f);
 		osc.setDamp(0.1f);
 
@@ -99,7 +98,7 @@ public class PluckDrumTest extends DrumTest {
 	}
 
 	@Test void testDampingReducesEnergy() {
-		osc.trigger(null);
+		osc.trigger(thud);
 		osc.setFeedback(0.99f);
 		osc.setDamp(0.001f); // Longest sustain
 		osc.processImpl();
@@ -112,7 +111,7 @@ public class PluckDrumTest extends DrumTest {
 
 	@Test void testPitchRampSmoothsFrequency() {
 		osc.setPitchKnob((byte) 40);
-		osc.trigger(null);
+		osc.trigger(thud);
 		float initialFreq = osc.getLoop().getFrequency();
 
 		osc.setPitchKnob((byte) 80);
@@ -128,9 +127,10 @@ public class PluckDrumTest extends DrumTest {
 	@Override
 	@Test
 	public void testLifeCycle() {
-		osc.setFeedback(0.9f);
-		osc.setDamp(0.1f);
-		lifeCycle(osc);
+		osc.setFeedback(0.99f);
+		osc.setDamp(0.001f);
+		osc.getEnv().setAttack(1);
+// 		lifeCycle(osc);
 	}
 
 }

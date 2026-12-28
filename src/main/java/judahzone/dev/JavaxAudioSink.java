@@ -1,4 +1,3 @@
-// java
 package judahzone.dev;
 
 import javax.sound.sampled.AudioFormat;
@@ -8,6 +7,32 @@ import javax.sound.sampled.SourceDataLine;
 
 import judahzone.util.RTLogger;
 import judahzone.util.WavConstants;
+
+/**
+ * Real-time audio output sink using Java's javax.sound.sampled API.
+ *
+ * Converts stereo float arrays (normalized -1.0 to +1.0) to PCM16 interleaved
+ * byte format and writes to a system audio device via {@link SourceDataLine}.
+ *
+ * <p><b>Lifecycle:</b>
+ * <ul>
+ *   <li>Lazy initialization: audio line opens on first {@link #write(float[], float[], int)} call</li>
+ *   <li>Format fixed at construction: sample rate, bit depth, and channel count from {@link WavConstants}</li>
+ *   <li>Graceful shutdown via {@link #close()} (implements {@link AutoCloseable})</li>
+ * </ul>
+ *
+ * <p><b>Thread-safety:</b> Not thread-safe; call from a single audio thread.
+ *
+ * <p><b>Usage:</b>
+ * <pre>{@code
+ * try (JavaxAudioSink sink = new JavaxAudioSink()) {
+ *     sink.write(leftChannel, rightChannel, frameCount);
+ * }
+ * }</pre>
+ *
+ * @see judahzone.util.WavConstants
+ * @see javax.sound.sampled.SourceDataLine
+ */
 
 public class JavaxAudioSink implements AudioOutput, AutoCloseable {
     private final AudioFormat format;
@@ -33,6 +58,9 @@ public class JavaxAudioSink implements AudioOutput, AutoCloseable {
         }
     }
 
+    /**Converts and writes stereo audio to the output device.
+     * Clamps float values to [-1.0, 1.0] and converts to signed 16-bit PCM.
+     * Handles partial writes and suppresses exceptions internally.*/
     @Override
     public void write(float[] left, float[] right, int nframes) {
         if (left == null || right == null) return;
@@ -64,12 +92,12 @@ public class JavaxAudioSink implements AudioOutput, AutoCloseable {
         }
     }
 
-    private static short floatToPcm16(float f) {
-        if (f > 1f) f = 1f;
-        if (f < -1f) f = -1f;
-        return (short) Math.round(f * Short.MAX_VALUE);
+    /** @return input clamped to [-1.0, 1.0] then converted to signed 16-bit PCM. */
+    public static short floatToPcm16(float f) {
+    	return (short) Math.round(Short.MAX_VALUE * Math.min(Math.max(f, -1f), 1f));
     }
 
+    /** Flushes, stops, and closes the audio line. Safe to call multiple times. */
     @Override public void close() {
         try {
             if (line != null) {

@@ -1,11 +1,16 @@
 package judahzone.mock;
 
 import javax.sound.midi.MidiMessage;
+import javax.sound.midi.ShortMessage;
 
 import judahzone.api.MidiOut.MidiPiano;
 import judahzone.util.Notes;
+import lombok.Getter;
+import net.judah.midi.ChannelCC;
 
 public class MidiPianoMock implements MidiPiano {
+
+	@Getter ChannelCC cc = new ChannelCC(new MockChannel());
 
 	@Override
 	public String[] getPatches() {
@@ -33,27 +38,12 @@ public class MidiPianoMock implements MidiPiano {
 	}
 
 	@Override
-	public int[] actives() {
-		return new int[0];
-	}
-
-	@Override
-	public void off(int data1) {
+	public void offImpl(int data1) {
 
 	}
 
 	@Override
-	public boolean isPedal() {
-		return false;
-	}
-
-	@Override
-	public void setPedal(boolean hold) {
-
-	}
-
-	@Override
-	public void on(javax.sound.midi.ShortMessage velocity) {
+	public void onImpl(int data1, int data2) {
 
 	}
 
@@ -73,6 +63,17 @@ public class MidiPianoMock implements MidiPiano {
 	public Notes getNotes() {
 		// TODO Auto-generated method stub
 		return null;
+	}
+
+	@Override
+	public int getCh() {
+		// TODO Auto-generated method stub
+		return 0;
+	}
+
+	@Override
+	public void queue(ShortMessage msg) {
+		send(msg, 0);
 	}
 
 }
